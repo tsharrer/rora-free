@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "rora": {
+    "rora-by-better-monday": {
       "command": "node",
       "args": [
         "${CLAUDE_PLUGIN_ROOT}/server/index.mjs"

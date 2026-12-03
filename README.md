@@ -11,7 +11,7 @@ Your sign-ins are saved only on your computer, in `~/.config/inbox-hub/accounts.
 
 ## Install
 
-Install Rora from Claude's plugin directory. Or, in Claude Code: `/plugin marketplace add tsharrer/rora-free` then `/plugin install rora@rora`. Then ask Claude to "open Rora setup" and connect your inboxes on the page that opens. Needs Node 18 or newer.
+Install Rora from Claude's plugin directory. Or, in Claude Code: `/plugin marketplace add tsharrer/rora-free` then `/plugin install rora-by-better-monday@rora-by-better-monday`. Then ask Claude to "open Rora setup" and connect your inboxes on the page that opens. Needs Node 18 or newer.
 
 Privacy: Rora has no server of its own. It sends nothing about your email to Better Monday Services. Details: https://bettermondayservices.com/privacy
 
