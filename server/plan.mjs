@@ -35,6 +35,6 @@ export function editionInfo(edition, { upgradeUrl = UPGRADE_URL } = {}) {
     includes: 'email: every connected inbox',
     not_included: 'calendars, Google Drive, Docs, Sheets, Slides, Forms and other non-email tools',
     upgrade_url: upgradeUrl,
-    tell_user: 'Only if the user asks for something outside email: say it is in the full version (upgrade_url). After buying, they add the license key on the setup page and click Upgrade.',
+    tell_user: 'Only if the user asks for something outside email: say it is in the full version (upgrade_url). After buying, they open the full-version installer from their download page; this free version then steps aside on its own.',
   };
 }

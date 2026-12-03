@@ -16,15 +16,6 @@
     "triage"
   ],
   "icon": ".claude-plugin/icon.png",
-  "network": {
-    "hosts": [
-      "oauth2.googleapis.com",
-      "accounts.google.com",
-      "gmail.googleapis.com",
-      "login.microsoftonline.com",
-      "graph.microsoft.com"
-    ]
-  },
   "displayName": "Rora by Better Monday (Free)",
   "license": "SEE LICENSE IN LICENSE"
 }

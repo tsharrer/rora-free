@@ -6,9 +6,6 @@
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "author": "Better Monday Services",
-  "bin": {
-    "inbox-hub": "bin/inbox-hub.mjs"
-  },
   "engines": {
     "node": ">=18.17"
   }

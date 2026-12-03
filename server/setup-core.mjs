@@ -11,6 +11,7 @@ import { ImapProvider } from './providers/imap.mjs';
 import { MS_AUTH_URL, MS_SCOPES, MS_TOKEN_URL } from './providers/outlook.mjs';
 import { createTools } from './tools.mjs';
 import { HOSTED_BY, MICROSOFT_CLIENT_ID } from './branding.mjs';
+import { envGoogleClient, envMicrosoftClient } from './env-credentials.mjs';
 export { setRules, setSnippet, setTimeZone, setVips } from './preferences.mjs';
 
 export const IMAP_PRESETS = {
@@ -96,8 +97,8 @@ export function setupStatus() {
     snippets: config.snippets ?? [],
     time_zone: config.timeZone ?? null,
     hosted_by: HOSTED_BY,
-    google_ready: Boolean(config.oauthClients.google?.clientId || process.env.INBOX_HUB_GOOGLE_CLIENT_ID),
-    microsoft_ready: Boolean(config.oauthClients.microsoft?.clientId || process.env.INBOX_HUB_MICROSOFT_CLIENT_ID || MICROSOFT_CLIENT_ID),
+    google_ready: Boolean(config.oauthClients.google?.clientId || envGoogleClient()),
+    microsoft_ready: Boolean(config.oauthClients.microsoft?.clientId || envMicrosoftClient() || MICROSOFT_CLIENT_ID),
   };
 }
 
@@ -119,17 +120,13 @@ export function saveMicrosoftClient(clientId) {
 }
 
 function googleClient(config) {
-  if (!config.oauthClients.google?.clientId && process.env.INBOX_HUB_GOOGLE_CLIENT_ID) {
-    return { clientId: process.env.INBOX_HUB_GOOGLE_CLIENT_ID, clientSecret: process.env.INBOX_HUB_GOOGLE_CLIENT_SECRET };
-  }
+  if (!config.oauthClients.google?.clientId && envGoogleClient()) return envGoogleClient();
   if (!config.oauthClients.google?.clientId) throw new Error('Google sign-in is not set up on this computer yet. Use an app password, or add your Google app first.');
   return config.oauthClients.google;
 }
 
 function microsoftClient(config) {
-  if (!config.oauthClients.microsoft?.clientId && process.env.INBOX_HUB_MICROSOFT_CLIENT_ID) {
-    return { clientId: process.env.INBOX_HUB_MICROSOFT_CLIENT_ID };
-  }
+  if (!config.oauthClients.microsoft?.clientId && envMicrosoftClient()) return envMicrosoftClient();
   if (!config.oauthClients.microsoft?.clientId && MICROSOFT_CLIENT_ID) {
     // Saved like a buyer's own app ID, so the mail tools and a cloud export find it too.
     config.oauthClients.microsoft = { clientId: MICROSOFT_CLIENT_ID };

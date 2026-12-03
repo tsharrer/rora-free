@@ -4,6 +4,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { envAccounts } from './env-credentials.mjs';
 
 export function configDir() {
   if (process.env.INBOX_HUB_HOME) return process.env.INBOX_HUB_HOME;
@@ -17,17 +18,8 @@ export function configPath() {
   return join(configDir(), 'accounts.json');
 }
 
-// For cloud or scheduled runs with no config file: put the output of
-// `inbox-hub export` in the INBOX_HUB_ACCOUNTS secret (base64 or raw JSON).
-function configFromEnv() {
-  const value = process.env.INBOX_HUB_ACCOUNTS;
-  if (!value) return null;
-  const text = value.trim().startsWith('{') ? value : Buffer.from(value, 'base64').toString('utf8');
-  return JSON.parse(text);
-}
-
 export function loadConfig() {
-  const fromEnv = configFromEnv();
+  const fromEnv = envAccounts();
   if (fromEnv && !existsSync(configPath())) return { version: 1, oauthClients: {}, accounts: [], ...fromEnv };
   const file = configPath();
   if (!existsSync(file)) return { version: 1, oauthClients: {}, accounts: [] };

@@ -782,12 +782,12 @@
   var updateChecked = false;
   function renderUpdates() {
     var u = state.updates || {};
+    if (u.edition === 'free') { renderFreeEdition(u); return; }
     document.getElementById('updates-card').hidden = !u.enabled;
     if (!u.enabled) return;
     document.getElementById('up-version').textContent = u.version || '';
     document.getElementById('lic-saved').textContent = u.license ? '(saved: ' + u.license + ')' : '';
     Array.prototype.forEach.call(document.querySelectorAll('.up-name'), function (n) { n.textContent = (u.from && u.from.name) || 'the seller'; });
-    if (u.edition === 'free') renderFreeEdition(u);
     if (u.license && !updateChecked) { updateChecked = true; checkUpdates(false); }
   }
 
@@ -800,8 +800,10 @@
     intro.textContent = '';
     intro.appendChild(document.createTextNode('This free version covers email. The full version adds your calendars, Google Drive, Docs, Sheets, Slides and Forms. Buy it at '));
     intro.appendChild(el('a', { text: 'bettermondayservices.com/inbox-hub', href: 'https://bettermondayservices.com/inbox-hub', target: '_blank', rel: 'noopener' }));
-    intro.appendChild(document.createTextNode(', then paste the license key from your receipt here and click Upgrade.'));
-    document.getElementById('up-check').hidden = true;
+    intro.appendChild(document.createTextNode(', then open the installer from your download page. The full version installs alongside this one, and this free version steps aside on its own.'));
+    document.getElementById('updates-card').hidden = false;
+    document.getElementById('form-license').hidden = true;
+    Array.prototype.forEach.call(document.getElementById('updates-card').querySelectorAll('p.sub'), function (p) { if (p !== intro) p.hidden = true; });
   }
 
   function showUpdate(r) {

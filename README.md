@@ -17,4 +17,6 @@ Privacy: Rora has no server of its own. It sends nothing about your email to Bet
 
 ## Full version
 
-The full version adds your calendars, Google Drive, Docs, Sheets, Slides and Forms, and works in ChatGPT, Perplexity and on your phone through Rora Cloud. It's at https://bettermondayservices.com/inbox-hub. After buying, paste your license key on the setup page and click Upgrade.
+The full version adds your calendars, Google Drive, Docs, Sheets, Slides and Forms, and works in ChatGPT, Perplexity and on your phone through Rora Cloud. It's at https://bettermondayservices.com/inbox-hub. After buying, open the installer from your download page. The full version installs alongside this one, and this free version steps aside on its own.
+
+This free edition never contacts Better Monday Services: it has no update or license checks.

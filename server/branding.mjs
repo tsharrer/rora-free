@@ -7,11 +7,7 @@ export const HOSTED_BY = null; // Better Monday doesn't host Rora for buyers or 
 // version number and how it's installed (desktop or cloud) are sent; never anything about inboxes.
 // Set it to null in copies you give away or resell: then Rora never checks for updates and
 // never contacts anyone but the user's own email and calendar providers.
-export const UPDATES = {
-  endpoint: 'https://bettermondayservices.com/api/inbox-hub/update',
-  name: 'Better Monday',
-  contact: 'hello@bettermondayservices.com',
-};
+export const UPDATES = null;
 
 // A "Make a copy" link to a Google Sheet that already holds the Drive bridge script
 // (drive-bridge/DriveBridge.gs), so buyers add Google Drive in a few clicks. Share the sheet as
