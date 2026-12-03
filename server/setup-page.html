@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rora setup</title>
+<style>
+  :root {
+    --bg: #F5F7FB; --surface: #FFFFFF; --ink: #16202E; --muted: #5A6577; --line: #DCE1E8;
+    --accent: #2446C9; --accent-ink: #FFFFFF; --sun: #F2B33D; --sun-soft: #FCEFD3;
+    --ok: #1F7A4D; --ok-soft: #E3F4EA; --bad: #B42318; --bad-soft: #FDECEA; --chip: #E9ECF2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0F1520; --surface: #172131; --ink: #E8EDF5; --muted: #9AA6B8; --line: #2A3649;
+      --accent: #7C96FF; --accent-ink: #0F1520; --sun: #F2B33D; --sun-soft: #3A2F17;
+      --ok: #6FD3A0; --ok-soft: #173326; --bad: #FF9A8F; --bad-soft: #3A1D1A; --chip: #243146; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; gap: 16px; align-items: center; margin-bottom: 28px; }
+  header svg { flex: none; border-radius: 14px; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0; }
+  h2 { font-size: 19px; margin: 0 0 12px; }
+  h3 { font-size: 17px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+  .empty { color: var(--muted); margin: 0; }
+  .inbox { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .inbox:first-of-type { border-top: 0; padding-top: 0; }
+  .inbox .name { font-weight: 650; }
+  .inbox .addr { color: var(--muted); font-size: 14px; word-break: break-all; }
+  .chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--chip); color: var(--muted); margin-left: 6px; vertical-align: 2px; font-weight: 500; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .inbox .row { grid-column: 1 / -1; }
+  button, .btn { font: inherit; font-size: 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .6; cursor: progress; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .choices { grid-template-columns: 1fr; } }
+  .choice { text-align: left; padding: 16px; border-radius: 12px; }
+  .choice strong { display: block; font-size: 16px; }
+  .choice span { color: var(--muted); font-size: 14px; }
+  .choice[aria-pressed="true"] { border: 2px solid var(--accent); padding: 15px; }
+  .panel { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  ol.steps { padding-left: 22px; margin: 0 0 16px; }
+  ol.steps li { margin-bottom: 8px; }
+  a { color: var(--accent); }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  input, select, textarea { width: 100%; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .actions { margin-top: 16px; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+  .msg.ok { background: var(--ok-soft); color: var(--ok); }
+  .msg.bad { background: var(--bad-soft); color: var(--bad); }
+  .msg.info { background: var(--sun-soft); color: var(--ink); }
+  .note { background: var(--sun-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .toggle input { width: auto; }
+  footer { color: var(--muted); font-size: 14px; }
+  code { font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+  section.card.update-banner { border: 2px solid var(--sun); background: var(--sun-soft); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ibg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#070B1E"/><stop offset=".55" stop-color="#0B1230"/><stop offset="1" stop-color="#14287F"/></linearGradient><radialGradient id="pg" cx="39.74" cy="38.66" r="41.85" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE7B0"/><stop offset=".28" stop-color="#FFD27A"/><stop offset=".62" stop-color="#F2B33D"/><stop offset="1" stop-color="#E0893A"/></radialGradient><linearGradient id="ps" x1="44.6" y1="44.6" x2="70.25" y2="72.95" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2446C9" stop-opacity="0"/><stop offset=".55" stop-color="#2446C9" stop-opacity=".55"/><stop offset="1" stop-color="#1C37A3" stop-opacity=".95"/></linearGradient><radialGradient id="pglow" cx="55.4" cy="55.4" r="45.9" gradientUnits="userSpaceOnUse"><stop offset=".5" stop-color="#4C6BF0" stop-opacity=".55"/><stop offset="1" stop-color="#4C6BF0" stop-opacity="0"/></radialGradient><clipPath id="pfront"><rect x="-58.724999999999994" y="0" width="117.44999999999999" height="39.15"/></clipPath><clipPath id="sq"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#sq)"><rect width="100" height="100" rx="22" fill="url(#ibg)"/><g transform="translate(50 50) rotate(-20)"><ellipse rx="39.15" ry="9.72" fill="none" stroke="#FFFFFF" stroke-width="6.50"/></g><circle cx="50" cy="50" r="27" fill="url(#pg)"/><circle cx="50" cy="50" r="27" fill="url(#ps)"/><g transform="translate(50 50) rotate(-20)" clip-path="url(#pfront)"><ellipse rx="39.15" ry="9.72" fill="none" stroke="#FFFFFF" stroke-width="6.50"/></g></g></svg>
+    <div>
+      <h1>Rora</h1>
+      <p class="sub">Connect your email inboxes so Claude can work across all of them at once.</p>
+    </div>
+  </header>
+
+  <section class="card update-banner" id="update-banner" role="status" aria-live="polite" hidden>
+    <h2 style="margin-bottom:6px"><span id="ub-title">A new version of Rora is ready</span></h2>
+    <ul id="ub-notes" style="margin:0 0 12px;padding-left:20px"></ul>
+    <div class="row"><button class="primary" type="button" id="ub-install">Update</button><span class="hint" id="ub-status" style="font-size:14px"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="inboxes-h">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 id="inboxes-h" style="margin:0">Your inboxes</h2>
+      <button id="test-all" hidden>Check all</button>
+    </div>
+    <div id="inboxes"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="report-h">
+    <h2 id="report-h">Your daily report</h2>
+    <p class="sub" style="margin:-6px 0 14px">Claude can put together a daily report of everything across your inboxes. Choose where it goes.</p>
+    <p class="empty" id="report-empty">Connect an inbox first. The report is emailed from one of your inboxes.</p>
+    <form id="form-report" hidden>
+      <div class="grid2">
+        <div><label for="rp-to">Email the report to</label><input id="rp-to" name="sendTo" type="email" placeholder="you@example.com"></div>
+        <div><label for="rp-from">Send it from</label><select id="rp-from" name="from"></select></div>
+      </div>
+      <label class="toggle" style="margin-top:12px;font-weight:400"><input type="checkbox" id="rp-chat" checked> Also show the report here in Claude, where you chat with it</label>
+      <label class="toggle" style="margin-top:6px;font-weight:400"><input type="checkbox" id="rp-lock" checked> Only let this inbox send to that address (recommended)</label>
+      <div class="actions row"><button class="primary" type="submit">Save daily report</button><button type="button" id="rp-off" hidden>Turn off</button></div>
+      <div class="msg" hidden></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="chief-h" id="chief-card" hidden>
+    <h2 id="chief-h">Your chief of staff</h2>
+    <p class="sub" style="margin:-6px 0 14px">Tell Claude who matters, how you like your email handled, and the answers you give over and over. You can also just tell Claude in the chat.</p>
+    <form id="form-chief">
+      <label for="cs-vips">VIPs: people or whole companies whose email always comes first</label>
+      <textarea id="cs-vips" placeholder="ana@bestclient.com&#10;@county.gov"></textarea>
+      <label for="cs-rules" style="margin-top:12px">House rules, one per line</label>
+      <textarea id="cs-rules" placeholder="Anything about a permit or inspection is urgent.&#10;Vendor promos can wait for the weekly review."></textarea>
+      <div class="actions row"><button class="primary" type="submit">Save VIPs and rules</button></div>
+      <div class="msg" hidden></div>
+    </form>
+    <form id="form-snippet" style="margin-top:18px">
+      <h3 style="margin:0 0 6px;font-size:15px">Snippets: saved answers Claude uses in drafts</h3>
+      <div id="snippet-list"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><label for="sn-name">Name</label><input id="sn-name" placeholder="Pricing"></div>
+        <div></div>
+      </div>
+      <label for="sn-text" style="margin-top:8px">Text</label>
+      <textarea id="sn-text" placeholder="Service calls start at $89, and we can usually come out within two days."></textarea>
+      <div class="actions row"><button class="primary" type="submit">Save snippet</button></div>
+      <div class="msg" hidden></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="add-h">
+    <h2 id="add-h">Add an inbox</h2>
+    <p class="sub" style="margin:-6px 0 14px">Add as many inboxes as you like, one at a time. Pick where the email account lives; each takes about two minutes.</p>
+    <div class="choices" role="group" aria-label="Email provider">
+      <button class="choice" data-choice="google" aria-pressed="false"><strong>Gmail or Google Workspace</strong><span>@gmail.com or your own domain on Google</span></button>
+      <button class="choice" data-choice="microsoft" aria-pressed="false"><strong>Outlook or Microsoft 365</strong><span>Outlook.com, Hotmail, or business Microsoft 365</span></button>
+      <button class="choice" data-choice="other" aria-pressed="false"><strong>Other email</strong><span>iCloud, Yahoo, Zoho, Fastmail, or your web host</span></button>
+    </div>
+
+    <!-- Google -->
+    <div class="panel" id="panel-google" hidden>
+      <div id="google-signin" hidden>
+        <h3>Sign in with Google</h3>
+        <p class="sub" style="font-size:14px;margin:-4px 0 10px">Connects email. Already connected with an app password? Sign in here with the same name to switch it over.</p>
+        <form id="form-google-oauth">
+          <div class="grid2">
+            <div><label for="go-label">Name for this inbox <span class="hint">(optional, like the business name)</span></label><input id="go-label" name="label" placeholder="Personal"></div>
+            <div><label for="go-email">Email address <span class="hint">(optional)</span></label><input id="go-email" name="email" type="email" placeholder="you@business.com"></div>
+          </div>
+          <div class="actions"><button class="primary" type="submit">Sign in with Google</button></div>
+          <div class="msg" hidden></div>
+        </form>
+        <p class="sub" style="font-size:14px;margin-top:12px">Or connect with an app password instead:</p>
+      </div>
+
+      <h3>Connect with an app password</h3>
+      <ol class="steps">
+        <li>Turn on <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">2-Step Verification</a> for this Google account if it isn't already on.</li>
+        <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App passwords</a>, type the name <b>Rora</b>, and click <b>Create</b>.</li>
+        <li>Copy the 16-letter code Google shows and paste it below. This is not your normal password, and you can delete it anytime from the same page.</li>
+      </ol>
+      <p class="note">Google Workspace: if the App passwords page says it isn't available, your Workspace admin has to allow 2-Step Verification and app passwords in the Google Admin console first.</p>
+      <form id="form-google-app" data-preset="gmail">
+        <div class="grid2">
+          <div><label for="ga-label">Name for this inbox <span class="hint">(optional, like the business name)</span></label><input id="ga-label" name="label" placeholder="My Shop"></div>
+          <div><label for="ga-email">Email address</label><input id="ga-email" name="email" type="email" required placeholder="hello@business.com"></div>
+        </div>
+        <label for="ga-pass">App password</label><input id="ga-pass" name="password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop">
+        <div class="actions"><button class="primary" type="submit">Connect inbox</button></div>
+        <div class="msg" hidden></div>
+      </form>
+
+      <details id="google-advanced">
+        <summary>Advanced: set up "Sign in with Google" on this computer</summary>
+        <ol class="steps" style="margin-top:12px">
+          <li>Go to <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project (any name).</li>
+          <li>Turn on the <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail API</a> for it.</li>
+          <li>In <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a>, choose <b>Internal</b> if every inbox is in your own Workspace. Otherwise choose <b>External</b>, add your addresses as test users, then click <b>Publish app</b>. If you skip publishing, sign-ins expire every 7 days.</li>
+          <li>Under <b>Clients</b>, create a client of type <b>Desktop app</b> and download its JSON file.</li>
+          <li>Choose that file here:</li>
+        </ol>
+        <form id="form-google-client">
+          <input type="file" id="gc-file" accept="application/json,.json" required>
+          <div class="actions"><button type="submit">Save Google app</button></div>
+          <div class="msg" hidden></div>
+        </form>
+      </details>
+    </div>
+
+    <!-- Microsoft -->
+    <div class="panel" id="panel-microsoft" hidden>
+      <div id="ms-setup">
+        <h3>One-time setup on this computer</h3>
+        <p class="sub" style="margin-top:-4px">Microsoft only lets apps connect through sign-in, so Rora needs a free app registration. This takes about 5 minutes, once.</p>
+        <ol class="steps">
+          <li>Open <a href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/CreateApplicationBlade" target="_blank" rel="noopener">Register an application</a> and sign in.</li>
+          <li>Name it <b>Rora</b>. Under supported account types, choose <b>Accounts in any organizational directory and personal Microsoft accounts</b>.</li>
+          <li>Under Redirect URI, choose <b>Public client/native (mobile &amp; desktop)</b> and enter <code>http://localhost</code>, then click <b>Register</b>.</li>
+          <li>Under <b>API permissions</b>, click <b>Add a permission → Microsoft Graph → Delegated</b>, then add <b>Mail.ReadWrite</b>, <b>Mail.Send</b>, <b>User.Read</b> and <b>offline_access</b>.</li>
+          <li>Copy the <b>Application (client) ID</b> from the Overview page and paste it here:</li>
+        </ol>
+        <form id="form-ms-client">
+          <label for="ms-client">Application (client) ID</label><input id="ms-client" required placeholder="1a2b3c4d-0000-0000-0000-000000000000">
+          <div class="actions"><button type="submit">Save</button></div>
+          <div class="msg" hidden></div>
+        </form>
+      </div>
+      <div id="ms-signin" hidden>
+        <h3>Sign in with Microsoft</h3>
+        <form id="form-ms-oauth">
+          <div class="grid2">
+            <div><label for="mo-label">Name for this inbox <span class="hint">(optional, like the business name)</span></label><input id="mo-label" name="label" placeholder="Work"></div>
+            <div><label for="mo-email">Email address <span class="hint">(optional)</span></label><input id="mo-email" name="email" type="email" placeholder="you@business.com"></div>
+          </div>
+          <div class="actions"><button class="primary" type="submit">Sign in with Microsoft</button></div>
+          <div class="msg" hidden></div>
+        </form>
+        <p class="sub" style="font-size:13px;margin-top:10px">Work account says an admin has to approve Rora? Ask your IT admin, or <a href="#" id="ms-own-app">use your own Microsoft app instead</a> (about 5 minutes).</p>
+      </div>
+    </div>
+
+    <!-- Other -->
+    <div class="panel" id="panel-other" hidden>
+      <label for="ot-provider">Email provider</label>
+      <select id="ot-provider">
+        <option value="icloud">iCloud Mail</option>
+        <option value="yahoo">Yahoo Mail</option>
+        <option value="zoho">Zoho Mail</option>
+        <option value="fastmail">Fastmail</option>
+        <option value="">Other / my web host</option>
+      </select>
+      <div style="margin-top:14px">
+        <ol class="steps" data-for="icloud">
+          <li>Sign in at <a href="https://account.apple.com" target="_blank" rel="noopener">account.apple.com</a> and open <b>Sign-In and Security → App-Specific Passwords</b>.</li>
+          <li>Create one named <b>Rora</b> and paste it below. Use your full iCloud address as the email.</li>
+        </ol>
+        <ol class="steps" data-for="yahoo" hidden>
+          <li>Open <a href="https://login.yahoo.com/account/security" target="_blank" rel="noopener">Yahoo Account Security</a> and choose <b>Generate app password</b>.</li>
+          <li>Name it <b>Rora</b> and paste the password below.</li>
+        </ol>
+        <ol class="steps" data-for="zoho" hidden>
+          <li>Open <a href="https://accounts.zoho.com/home#security/app_password" target="_blank" rel="noopener">Zoho Accounts → Security → App Passwords</a>.</li>
+          <li>Generate one named <b>Rora</b> and paste it below. Make sure IMAP access is on in Zoho Mail settings.</li>
+        </ol>
+        <ol class="steps" data-for="fastmail" hidden>
+          <li>In Fastmail, open <b>Settings → Privacy &amp; Security → Manage app passwords</b>.</li>
+          <li>Create one with <b>Mail (IMAP/POP/SMTP)</b> access named <b>Rora</b> and paste it below.</li>
+        </ol>
+        <ol class="steps" data-for="" hidden>
+          <li>Find your provider's <b>IMAP</b> (incoming) and <b>SMTP</b> (outgoing) server names. They're usually on your host's "email client setup" help page, like <code>mail.yourdomain.com</code>.</li>
+          <li>Use the mailbox password, or an app password if your host offers one.</li>
+        </ol>
+      </div>
+      <form id="form-other">
+        <div class="grid2">
+          <div><label for="ot-label">Name for this inbox <span class="hint">(optional, like the business name)</span></label><input id="ot-label" name="label" placeholder="My Shop"></div>
+          <div><label for="ot-email">Email address</label><input id="ot-email" name="email" type="email" required placeholder="you@business.com"></div>
+        </div>
+        <label for="ot-pass">App password</label><input id="ot-pass" name="password" type="password" required autocomplete="off">
+        <div id="ot-servers" hidden>
+          <div class="grid2">
+            <div><label for="ot-imap">IMAP server</label><input id="ot-imap" name="imapHost" placeholder="mail.yourdomain.com"></div>
+            <div><label for="ot-imap-port">IMAP port</label><input id="ot-imap-port" name="imapPort" inputmode="numeric" value="993"></div>
+            <div><label for="ot-smtp">SMTP server</label><input id="ot-smtp" name="smtpHost" placeholder="mail.yourdomain.com"></div>
+            <div><label for="ot-smtp-port">SMTP port</label><input id="ot-smtp-port" name="smtpPort" inputmode="numeric" value="465"></div>
+          </div>
+          <label for="ot-user">Username <span class="hint">(only if it isn't your email address)</span></label><input id="ot-user" name="username">
+        </div>
+        <div class="actions"><button class="primary" type="submit">Connect inbox</button></div>
+        <div class="msg" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="where-h" hidden id="export-card">
+    <h2 id="where-h">Where Rora runs</h2>
+    <p class="sub" style="margin:-6px 0 14px">Pick how you want to use it. You can switch anytime; every option starts with the inboxes above.</p>
+    <div class="choices" role="group" aria-label="Where Rora runs">
+      <button class="choice" data-where="desktop" aria-pressed="true"><strong>This computer only</strong><span>Most private, no extra cost. Works in the Claude desktop app on this computer (Mac or Windows) while it's on. Not on phones or the web.</span></button>
+      <button class="choice" data-where="hosted" aria-pressed="false"><strong>Hosted for you</strong><span>iPhone, Android, web and desktop, in Claude, ChatGPT or Perplexity, even with this computer off. Paid add-on from <span class="hb-name">your provider</span>.</span></button>
+      <button class="choice" data-where="self" aria-pressed="false"><strong>Self-host</strong><span>iPhone, Android, web and desktop, in Claude, ChatGPT or Perplexity, on your own free Cloudflare account. More technical.</span></button>
+    </div>
+
+    <div class="panel" data-where-panel="desktop">
+      <p style="margin:0">You're all set. Everything stays on this computer, and nothing is stored anywhere else. Claude on your phone or the web can't see these inboxes.</p>
+    </div>
+
+    <div class="panel" data-where-panel="hosted" hidden>
+      <p class="note">Your inbox sign-ins will be stored encrypted on <span class="hb-name">your provider</span>'s server. They don't look at them, but whoever runs a server can technically read what's on it.</p>
+      <ol class="steps">
+        <li>Email <a class="hb-mail" href="#"><span class="hb-contact"></span></a> and ask for hosted Rora. You'll get a setup link and a one-time setup code.</li>
+        <li>Click <b>Create and copy</b> below. It copies all your inbox sign-ins.</li>
+        <li>Open the setup link, type the setup code, choose a passphrase, and paste. The page then shows the address to add in <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Claude → Settings → Connectors</a>, ChatGPT or Perplexity.</li>
+      </ol>
+    </div>
+
+    <div class="panel" data-where-panel="self" hidden>
+      <p class="note">Your sign-ins go into encrypted secrets in your own Cloudflare account. Nobody else holds them.</p>
+      <ol class="steps">
+        <li>Create a free <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare account</a>. You also need Node 18+ and your own copy of the Rora source; ask <span class="hb-name">your provider</span> for the template.</li>
+        <li>Ask Claude: <b>"Help me self-host Rora Cloud using cloud/README.md."</b> It walks you through it in about 15 minutes.</li>
+        <li>When it asks for your inboxes, click <b>Create and copy</b> below and paste into your own terminal, never into a chat.</li>
+      </ol>
+    </div>
+
+    <div id="export-box" hidden style="margin-top:14px">
+      <div class="row"><button type="button" id="export-btn">Create and copy</button><span class="hint" id="export-status" style="font-size:14px"></span></div>
+      <p class="sub" style="font-size:13px;margin-top:6px">This copies one long value holding every inbox sign-in on this page, including app passwords. Paste it only where the steps above say, never into a chat or email.</p>
+      <input id="export-value" readonly hidden aria-label="Inbox settings value" style="margin-top:10px;font-size:12px">
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="updates-h" id="updates-card" hidden>
+    <h2 id="updates-h">Updates</h2>
+    <p class="sub" style="margin:-6px 0 14px">You're on Rora <b id="up-version"></b>. Add your license key and Rora tells you when a new version is ready. It's on your receipt and on the page you downloaded Rora from.</p>
+    <form id="form-license">
+      <label for="lic">License key <span class="hint" id="lic-saved"></span></label>
+      <input id="lic" name="license" autocomplete="off" spellcheck="false" placeholder="IHUB-XXXX-XXXX-XXXX-XXXX-XXXX">
+      <div class="actions row"><button class="primary" type="submit">Save key</button><button type="button" id="up-check">Check for updates</button></div>
+      <div class="msg" hidden></div>
+    </form>
+    <p class="sub" style="font-size:13px;margin-top:10px">Update checks send only your license key and version number to <span class="up-name"></span>, never anything from your inboxes. Rora Cloud on your own Cloudflare: run <code>inbox-hub update --cloud</code> on the computer you set it up from.</p>
+  </section>
+
+  <section class="card" aria-labelledby="use-h">
+    <h2 id="use-h">Then just ask Claude</h2>
+    <ul style="margin:0;padding-left:20px">
+      <li>"Brief me on my email from the last 24 hours."</li>
+      <li>"Anything unread from customers in my Work inbox?"</li>
+
+      <li>"Draft a reply to the newest quote request."</li>
+    </ul>
+    <p class="sub" style="margin-top:10px;font-size:14px">Claude saves drafts in the right inbox for you to review. It can only send from an inbox you switch to "Claude may send", and even then only after you approve each email. Your daily report goes only where you chose under Your daily report.</p>
+  </section>
+
+  <footer>
+    <p>Your sign-ins are saved only on this computer<span id="cfg"></span> and are never sent to any other server. You can close this tab when you're done.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var token = new URLSearchParams(location.search).get('t') || '';
+  history.replaceState(null, '', '/');
+  var state = { google_ready: false, microsoft_ready: false, inboxes: [] };
+
+  function api(path, body) {
+    return fetch(path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: Object.assign({ 'x-inbox-hub-token': token }, body === undefined ? {} : { 'content-type': 'application/json' }),
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || data.error) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+        return data;
+      });
+    });
+  }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key.slice(0, 2) === 'on') node.addEventListener(key.slice(2), attrs[key]);
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+
+  function show(form, kind, text) {
+    var box = form.querySelector('.msg');
+    box.hidden = false;
+    box.className = 'msg ' + kind;
+    box.textContent = text;
+  }
+
+  function busy(form, on, label) {
+    var button = form.querySelector('button[type=submit]');
+    if (on) { button.dataset.label = button.textContent; button.textContent = label || 'Working…'; }
+    else if (button.dataset.label) button.textContent = button.dataset.label;
+    button.disabled = on;
+  }
+
+  function providerName(p) { return p === 'gmail' ? 'Google' : p === 'outlook' ? 'Microsoft' : 'App password'; }
+
+  function renderInboxes() {
+    var box = document.getElementById('inboxes');
+    box.textContent = '';
+    document.getElementById('test-all').hidden = state.inboxes.length < 2;
+    if (!state.inboxes.length) {
+      box.appendChild(el('p', { class: 'empty', text: 'No inboxes yet. Add your first one below.' }));
+      return;
+    }
+    state.inboxes.forEach(function (inbox) {
+      var status = el('span', { class: 'hint', style: 'font-size:14px' });
+      var sendBox = el('input', { type: 'checkbox' });
+      sendBox.checked = inbox.can_send;
+      var onlyInput = el('input', { placeholder: 'Anyone (or e.g. you@example.com)', 'aria-label': 'Only send to these addresses', style: 'width:auto;flex:1;min-width:200px', value: (inbox.send_only_to || []).join(', ') });
+      var onlySave = el('button', { text: 'Save' });
+      var onlyRow = el('div', { class: 'row', style: 'grid-column:1/-1;font-size:14px;color:var(--muted)' }, [document.createTextNode('Only send to:'), onlyInput, onlySave]);
+      onlyRow.hidden = !inbox.can_send;
+      onlySave.addEventListener('click', function () {
+        api('/api/send', { label: inbox.label, allow: true, onlyTo: onlyInput.value })
+          .then(function (r) { status.textContent = r.send_only_to ? 'Claude may send only to ' + r.send_only_to.join(', ') + '.' : 'Claude may send to anyone, after you approve each email.'; status.style.color = ''; })
+          .catch(function (e) { status.textContent = e.message; status.style.color = 'var(--bad)'; });
+      });
+      sendBox.addEventListener('change', function () {
+        api('/api/send', { label: inbox.label, allow: sendBox.checked })
+          .then(function () { inbox.can_send = sendBox.checked; onlyRow.hidden = !sendBox.checked; status.textContent = sendBox.checked ? 'Claude may send after you approve each email.' : 'Drafts only.'; })
+          .catch(function (e) { sendBox.checked = !sendBox.checked; status.textContent = e.message; });
+      });
+      var removeBtn = el('button', { class: 'danger', text: 'Remove' });
+      removeBtn.addEventListener('click', function () {
+        if (removeBtn.dataset.confirm !== '1') { removeBtn.dataset.confirm = '1'; removeBtn.textContent = 'Yes, remove it'; return; }
+        api('/api/remove', { label: inbox.label }).then(refresh).catch(function (e) { status.textContent = e.message; });
+      });
+      var renameBtn = el('button', { text: 'Rename' });
+      renameBtn.addEventListener('click', function () {
+        var input = el('input', { value: inbox.label, 'aria-label': 'New name', style: 'width:auto;flex:1;min-width:160px' });
+        var save = el('button', { class: 'primary', text: 'Save' });
+        var wrap = el('div', { class: 'row', style: 'grid-column:1/-1' }, [input, save]);
+        save.addEventListener('click', function () {
+          api('/api/rename', { label: inbox.label, newLabel: input.value }).then(refresh).catch(function (e) { status.textContent = e.message; });
+        });
+        renameBtn.disabled = true;
+        row.after(wrap);
+        input.focus();
+      });
+      var testBtn = el('button', { text: 'Check' });
+      testBtn.addEventListener('click', function () {
+        testBtn.disabled = true; status.textContent = 'Checking…';
+        api('/api/test', { label: inbox.label }).then(function (data) {
+          var r = data.results[0];
+          status.textContent = r.ok ? ('Working. Latest: ' + (r.latest_subject || '(empty inbox)')) : r.error;
+          status.style.color = r.ok ? 'var(--ok)' : 'var(--bad)';
+        }).catch(function (e) { status.textContent = e.message; }).finally(function () { testBtn.disabled = false; });
+      });
+      var driveBtn = el('button', { text: inbox.drive_via === 'bridge' ? 'Google Drive ✓' : 'Add Google Drive' });
+      var drivePanel = drivePanelFor(inbox, status);
+      drivePanel.hidden = true;
+      driveBtn.addEventListener('click', function () { drivePanel.hidden = !drivePanel.hidden; });
+      if (inbox.provider === 'outlook' || isFree()) driveBtn.hidden = true;
+      var row = el('div', { class: 'row' }, [
+        testBtn, renameBtn, removeBtn, driveBtn,
+        el('label', { class: 'toggle', style: 'margin:0 0 0 auto;font-weight:400' }, [sendBox, document.createTextNode('Claude may send')])
+      ]);
+      box.appendChild(el('div', { class: 'inbox', 'data-label': inbox.label }, [
+        el('div', {}, [
+          el('div', { class: 'name' }, [document.createTextNode(inbox.label), el('span', { class: 'chip', text: providerName(inbox.provider) }), inbox.drive ? el('span', { class: 'chip', text: 'Drive' }) : null]),
+          el('div', { class: 'addr', text: inbox.email })
+        ]),
+        status,
+        row,
+        onlyRow,
+        drivePanel
+      ]));
+    });
+  }
+
+  // "Add Google Drive": the owner copies a small Apps Script (the Drive bridge) into their own
+  // Google account, deploys it as a web app and pastes its URL and key here. Like an app
+  // password: no Google Cloud project and no Google review.
+  var bridgeInfo = null;
+  function loadBridge() {
+    if (!bridgeInfo) bridgeInfo = api('/api/drive-bridge/code');
+    return bridgeInfo;
+  }
+
+  function copyButton(label, pick) {
+    var button = el('button', { type: 'button', text: label });
+    button.addEventListener('click', function () {
+      loadBridge().then(function (info) { return navigator.clipboard.writeText(pick(info)); })
+        .then(function () { button.textContent = 'Copied ✓'; setTimeout(function () { button.textContent = label; }, 2000); })
+        .catch(function (e) { button.textContent = 'Copy failed: ' + e.message; });
+    });
+    return button;
+  }
+
+  function drivePanelFor(inbox, status) {
+    var who = inbox.email ? ' while signed in to Google as ' + inbox.email : '';
+    var templateStep = el('li', {});
+    var codeSteps = [
+      el('li', {}, [document.createTextNode('Open '), el('a', { href: 'https://script.google.com/create', target: '_blank', rel: 'noopener', text: 'a new Apps Script project' }), document.createTextNode(who + '. Name it Rora Drive.')]),
+      el('li', {}, [document.createTextNode('Delete what is in the editor, paste the script and click Save. '), copyButton('Copy the script', function (i) { return i.code; })]),
+      el('li', {}, [document.createTextNode('Open Project Settings (the gear), tick "Show appsscript.json manifest file", go back to the editor, open appsscript.json and replace it with this. Save. '), copyButton('Copy the manifest', function (i) { return i.manifest; })]),
+      el('li', {}, [document.createTextNode('Pick createInboxHubKey next to the Run button and click Run. Allow access. If Google says the app isn\'t verified, it\'s your own copy: click Advanced, then Go to Rora Drive, then Allow. Copy the key from the execution log.')])
+    ];
+    var steps = el('ol', { class: 'steps', style: 'grid-column:1/-1;font-size:14px;margin:8px 0' }, [templateStep].concat(codeSteps).concat([
+      el('li', {}, [document.createTextNode('Click Deploy, then New deployment. Choose type Web app. Execute as: Me. Who has access: Anyone. Click Deploy and copy the Web app URL.')]),
+      el('li', {}, [document.createTextNode('Paste both here:')])
+    ]));
+    templateStep.hidden = true;
+    loadBridge().then(function (info) {
+      if (!info.template) return;
+      templateStep.hidden = false;
+      templateStep.textContent = '';
+      templateStep.appendChild(el('a', { href: info.template, target: '_blank', rel: 'noopener', text: 'Make a copy of the Rora Drive sheet' }));
+      templateStep.appendChild(document.createTextNode(who + '. In the copy, open Rora (menu) > Create my key, allow access and copy the key. If Google says the app isn\'t verified, it\'s your own copy: click Advanced, then Go to, then Allow. Then open Extensions > Apps Script for the next step.'));
+      codeSteps.forEach(function (li) { li.hidden = true; });
+    }).catch(function () {});
+    var url = el('input', { placeholder: 'https://script.google.com/macros/s/…/exec', 'aria-label': 'Web app URL', style: 'width:auto;flex:2;min-width:240px' });
+    var key = el('input', { placeholder: 'ihdb_…', 'aria-label': 'Drive key', type: 'password', autocomplete: 'off', style: 'width:auto;flex:1;min-width:180px' });
+    var connect = el('button', { class: 'primary', type: 'button', text: 'Connect Drive' });
+    var remove = el('button', { class: 'danger', type: 'button', text: 'Remove Drive' });
+    remove.hidden = inbox.drive_via !== 'bridge';
+    function save(body) {
+      connect.disabled = true; status.textContent = body.url ? 'Checking the Drive bridge…' : 'Removing…'; status.style.color = '';
+      api('/api/drive-bridge', body).then(function (r) {
+        status.textContent = r.status; status.style.color = 'var(--ok)';
+        return refresh();
+      }).catch(function (e) { status.textContent = e.message; status.style.color = 'var(--bad)'; })
+        .finally(function () { connect.disabled = false; });
+    }
+    connect.addEventListener('click', function () { save({ label: inbox.label, url: url.value, key: key.value }); });
+    remove.addEventListener('click', function () { save({ label: inbox.label, url: '' }); });
+    return el('div', { style: 'grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;margin-top:4px' }, [
+      el('p', { class: 'sub', style: 'font-size:14px;margin:0', text: 'Let Claude find, read, create and organize files in this account\'s Google Drive and shared drives, and edit its Docs, Sheets, Slides, Forms and Calendar. A small script runs in your own Google account; it never deletes files or changes sharing. About 3 minutes, once.' }),
+      steps,
+      el('div', { class: 'row' }, [url, key, connect, remove])
+    ]);
+  }
+
+  function reportText(r) {
+    if (!r) return 'No daily report set yet.';
+    if (r.problem) return r.problem;
+    return 'Your daily report is emailed to ' + r.send_to + ' from ' + r.from_inbox + (r.show_in_chat ? ', and also shown here in Claude.' : '. It is not shown in Claude.');
+  }
+
+  function renderReport() {
+    var form = document.getElementById('form-report');
+    var has = state.inboxes.length > 0;
+    document.getElementById('report-empty').hidden = has;
+    form.hidden = !has;
+    if (!has) return;
+    var select = document.getElementById('rp-from');
+    var r = state.daily_report;
+    select.textContent = '';
+    state.inboxes.forEach(function (inbox) {
+      var option = el('option', { value: inbox.label, text: inbox.label + ' (' + inbox.email + ')' });
+      if (r && r.from_inbox === inbox.label) option.selected = true;
+      select.appendChild(option);
+    });
+    if (r) {
+      document.getElementById('rp-to').value = r.send_to;
+      document.getElementById('rp-chat').checked = r.show_in_chat;
+    }
+    document.getElementById('rp-off').hidden = !r;
+    show(form, r && !r.problem ? 'ok' : 'info', reportText(r));
+  }
+
+  document.getElementById('form-report').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var to = document.getElementById('rp-to').value.trim();
+    if (!to) { show(form, 'bad', 'Type the email address that should receive the report.'); return; }
+    busy(form, true, 'Saving…');
+    api('/api/report', { sendTo: to, from: document.getElementById('rp-from').value, showInChat: document.getElementById('rp-chat').checked, lock: document.getElementById('rp-lock').checked })
+      .then(refresh).catch(function (e) { show(form, 'bad', e.message); }).finally(function () { busy(form, false); });
+  });
+  document.getElementById('rp-off').addEventListener('click', function () {
+    api('/api/report', { sendTo: '' }).then(function () { document.getElementById('rp-to').value = ''; return refresh(); })
+      .catch(function (e) { show(document.getElementById('form-report'), 'bad', e.message); });
+  });
+
+  function renderPanels() {
+    document.getElementById('google-signin').hidden = !state.google_ready;
+    document.getElementById('ms-setup').hidden = state.microsoft_ready;
+    document.getElementById('ms-signin').hidden = !state.microsoft_ready;
+  }
+
+  function renderChief() {
+    document.getElementById('chief-card').hidden = !state.inboxes.length;
+    // Save this computer's time zone once, so a hosted copy shows calendar times right.
+    var browserZone = '';
+    try { browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (state.inboxes.length && !state.time_zone && browserZone && !renderChief.savedZone) {
+      renderChief.savedZone = true;
+      api('/api/timezone', { timeZone: browserZone }).then(refresh).catch(function () {});
+    }
+    var vips = document.getElementById('cs-vips');
+    var rules = document.getElementById('cs-rules');
+    if (document.activeElement !== vips) vips.value = (state.vips || []).join('\n');
+    if (document.activeElement !== rules) rules.value = (state.rules || []).join('\n');
+    var list = document.getElementById('snippet-list');
+    list.textContent = '';
+    (state.snippets || []).forEach(function (snippet) {
+      list.appendChild(el('div', { class: 'row', style: 'justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0' }, [
+        el('span', { text: snippet.name, title: snippet.text }),
+        el('span', { class: 'row' }, [
+          el('button', { type: 'button', text: 'Edit', onclick: function () { document.getElementById('sn-name').value = snippet.name; document.getElementById('sn-text').value = snippet.text; document.getElementById('sn-text').focus(); } }),
+          el('button', { type: 'button', text: 'Delete', onclick: function () { api('/api/snippet', { name: snippet.name, text: '' }).then(refresh).catch(function (e) { show(document.getElementById('form-snippet'), 'bad', e.message); }); } })
+        ])
+      ]));
+    });
+  }
+
+  document.getElementById('form-chief').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var lines = function (id) { return document.getElementById(id).value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean); };
+    busy(form, true, 'Saving…');
+    api('/api/vips', { vips: lines('cs-vips') })
+      .then(function () { return api('/api/rules', { rules: lines('cs-rules') }); })
+      .then(function () { show(form, 'ok', 'Saved. Claude uses these in every briefing and sort.'); return refresh(); })
+      .catch(function (e) { show(form, 'bad', e.message); }).finally(function () { busy(form, false); });
+  });
+
+  document.getElementById('form-snippet').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var name = document.getElementById('sn-name').value.trim();
+    var text = document.getElementById('sn-text').value.trim();
+    if (!name || !text) { show(form, 'bad', 'Give the snippet a name and some text.'); return; }
+    busy(form, true, 'Saving…');
+    api('/api/snippet', { name: name, text: text })
+      .then(function () { document.getElementById('sn-name').value = ''; document.getElementById('sn-text').value = ''; show(form, 'ok', 'Saved "' + name + '".'); return refresh(); })
+      .catch(function (e) { show(form, 'bad', e.message); }).finally(function () { busy(form, false); });
+  });
+
+  function refresh() {
+    return api('/api/status').then(function (data) {
+      state = data;
+      document.getElementById('cfg').textContent = data.config_file ? ' (' + data.config_file + ')' : '';
+      renderInboxes();
+      renderReport();
+      renderChief();
+      document.getElementById('export-card').hidden = !state.inboxes.length || isFree();
+      renderHosting();
+      renderPanels();
+      renderUpdates();
+    }).catch(function (e) {
+      document.getElementById('inboxes').textContent = e.message + ' Ask Claude to open Rora setup again.';
+    });
+  }
+
+  function formData(form) {
+    var data = {};
+    Array.prototype.forEach.call(form.querySelectorAll('input[name],select[name]'), function (input) { data[input.name] = input.value.trim(); });
+    return data;
+  }
+
+  // Provider choice
+  Array.prototype.forEach.call(document.querySelectorAll('.choice[data-choice]'), function (button) {
+    button.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.choice[data-choice]'), function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+      ['google', 'microsoft', 'other'].forEach(function (name) { document.getElementById('panel-' + name).hidden = name !== button.dataset.choice; });
+      var first = document.querySelector('#panel-' + button.dataset.choice + ' input:not([type=file])');
+      if (first) first.focus();
+    });
+  });
+
+  // App-password forms
+  function wireImap(form, presetFor) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var data = formData(form);
+      data.preset = presetFor();
+      busy(form, true, 'Checking the login…');
+      api('/api/imap', data).then(function (result) {
+        form.reset();
+        show(form, 'ok', (result.status === 'updated' ? 'Updated ' : 'Connected ') + result.inbox.label + ' (' + result.inbox.email + '). It\'s listed under Your inboxes. To add another, fill in the form again.');
+        form.querySelector('input[name=label]').focus();
+        return refresh();
+      }).catch(function (e) { show(form, 'bad', e.message); }).finally(function () { busy(form, false); });
+    });
+  }
+  wireImap(document.getElementById('form-google-app'), function () { return 'gmail'; });
+  var otherProvider = document.getElementById('ot-provider');
+  wireImap(document.getElementById('form-other'), function () { return otherProvider.value; });
+  otherProvider.addEventListener('change', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#panel-other ol.steps'), function (ol) { ol.hidden = ol.dataset.for !== otherProvider.value; });
+    var custom = otherProvider.value === '';
+    document.getElementById('ot-servers').hidden = !custom;
+    document.getElementById('ot-imap').required = custom;
+    document.getElementById('ot-smtp').required = custom;
+  });
+
+  // Sign-in forms (Google / Microsoft)
+  function wireOAuth(form, path) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var data = formData(form);
+      var popup = window.open('about:blank', '_blank');
+      busy(form, true, 'Waiting for sign-in…');
+      api(path, data).then(function (start) {
+        if (start.error) throw new Error(start.error);
+        if (popup) popup.location.href = start.auth_url;
+        show(form, 'info', popup ? 'Finish signing in in the new tab.' : 'Open this link to sign in: ' + start.auth_url);
+        return new Promise(function (resolve, reject) {
+          (function poll() {
+            api('/api/job', { job: start.job }).then(function (job) {
+              if (job.status === 'done') resolve(job.result);
+              else if (job.status === 'error') reject(new Error(job.error));
+              else setTimeout(poll, 1500);
+            }).catch(reject);
+          })();
+        });
+      }).then(function (result) {
+        form.reset();
+        show(form, 'ok', 'Connected ' + result.inbox.label + ' (' + result.inbox.email + '). To add another, fill in the form again.');
+        return refresh();
+      }).catch(function (e) {
+        if (popup && !popup.closed && popup.location.href === 'about:blank') popup.close();
+        show(form, 'bad', e.message);
+      }).finally(function () { busy(form, false); });
+    });
+  }
+  wireOAuth(document.getElementById('form-google-oauth'), '/api/google/start');
+  wireOAuth(document.getElementById('form-ms-oauth'), '/api/outlook/start');
+
+  // One-time app settings
+  document.getElementById('form-google-client').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var file = document.getElementById('gc-file').files[0];
+    if (!file) return;
+    file.text().then(function (json) { return api('/api/google/client', { json: json }); })
+      .then(function () { show(form, 'ok', 'Saved. Use "Sign in with Google" at the top of this panel.'); return refresh(); })
+      .catch(function (e) { show(form, 'bad', e.message); });
+  });
+  document.getElementById('form-ms-client').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    api('/api/microsoft/client', { clientId: document.getElementById('ms-client').value })
+      .then(refresh).catch(function (e) { show(form, 'bad', e.message); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-where]'), function (button) {
+    button.addEventListener('click', function () {
+      var where = button.dataset.where;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-where]'), function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-where-panel]'), function (p) { p.hidden = p.dataset.wherePanel !== where; });
+      document.getElementById('export-box').hidden = where === 'desktop';
+    });
+  });
+
+  function renderHosting() {
+    var hb = state.hosted_by || {};
+    // A copy with no hosting provider (HOSTED_BY = null) offers only this computer and self-host.
+    document.querySelector('[data-where="hosted"]').hidden = !state.hosted_by;
+    Array.prototype.forEach.call(document.querySelectorAll('.hb-name'), function (n) { n.textContent = hb.name || 'your provider'; });
+    Array.prototype.forEach.call(document.querySelectorAll('.hb-contact'), function (n) { n.textContent = hb.contact || ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('.hb-mail'), function (a) {
+      a.href = hb.contact ? 'mailto:' + hb.contact + '?subject=' + encodeURIComponent('Hosted Rora') : '#';
+    });
+  }
+
+  document.getElementById('export-btn').addEventListener('click', function () {
+    var out = document.getElementById('export-value');
+    var status = document.getElementById('export-status');
+    api('/api/export', {}).then(function (r) {
+      out.value = r.value; out.hidden = false; out.select();
+      var copied = navigator.clipboard ? navigator.clipboard.writeText(r.value) : Promise.reject();
+      return copied.then(function () { status.textContent = 'Copied (' + r.inboxes + ' inboxes). Paste it into your secret now.'; },
+        function () { status.textContent = 'Select the value below and copy it.'; });
+    }).catch(function (e) { status.textContent = e.message; });
+  });
+
+  document.getElementById('test-all').addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.inbox .row button:first-child'), function (b) { b.click(); });
+  });
+
+  document.getElementById('ms-own-app').addEventListener('click', function (event) {
+    event.preventDefault();
+    document.getElementById('ms-setup').hidden = false;
+    document.getElementById('ms-signin').hidden = true;
+  });
+
+  function isFree() { return (state.updates || {}).edition === 'free'; }
+
+  // Updates: a copy with no update address (UPDATES = null) hides all of this and never checks.
+  var updateChecked = false;
+  function renderUpdates() {
+    var u = state.updates || {};
+    document.getElementById('updates-card').hidden = !u.enabled;
+    if (!u.enabled) return;
+    document.getElementById('up-version').textContent = u.version || '';
+    document.getElementById('lic-saved').textContent = u.license ? '(saved: ' + u.license + ')' : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.up-name'), function (n) { n.textContent = (u.from && u.from.name) || 'the seller'; });
+    if (u.edition === 'free') renderFreeEdition(u);
+    if (u.license && !updateChecked) { updateChecked = true; checkUpdates(false); }
+  }
+
+  // The free edition (email only): the same license form becomes the upgrade to the full version.
+  function renderFreeEdition(u) {
+    var sub = document.querySelector('header .sub');
+    if (sub) sub.textContent = 'Connect your email inboxes so Claude can work across all of them at once.';
+    document.getElementById('updates-h').textContent = 'Upgrade to the full version';
+    var intro = document.getElementById('updates-card').querySelector('p.sub');
+    intro.textContent = '';
+    intro.appendChild(document.createTextNode('This free version covers email. The full version adds your calendars, Google Drive, Docs, Sheets, Slides and Forms. Buy it at '));
+    intro.appendChild(el('a', { text: 'bettermondayservices.com/inbox-hub', href: 'https://bettermondayservices.com/inbox-hub', target: '_blank', rel: 'noopener' }));
+    intro.appendChild(document.createTextNode(', then paste the license key from your receipt here and click Upgrade.'));
+    document.getElementById('up-check').hidden = true;
+  }
+
+  function showUpdate(r) {
+    var banner = document.getElementById('update-banner');
+    banner.hidden = !r.update_available;
+    if (!r.update_available) return;
+    if (r.upgrade_ready) {
+      document.getElementById('ub-title').textContent = 'Your full version is ready';
+      document.getElementById('ub-install').textContent = 'Upgrade';
+      document.getElementById('ub-notes').textContent = '';
+      return;
+    }
+    document.getElementById('ub-title').textContent = 'Rora ' + r.latest + ' is ready (you have ' + r.current + ')';
+    var notes = document.getElementById('ub-notes');
+    notes.textContent = '';
+    (r.changes || []).forEach(function (c) { (c.notes || []).forEach(function (n) { notes.appendChild(el('li', { text: n })); }); });
+  }
+
+  function checkUpdates(loud) {
+    var form = document.getElementById('form-license');
+    if (loud) show(form, 'info', 'Checking…');
+    return api('/api/update/check', {}).then(function (r) {
+      showUpdate(r);
+      if (!loud) return;
+      if (r.needs_license) show(form, 'info', 'Add your license key first.');
+      else if (r.error) show(form, 'bad', r.error);
+      else show(form, 'ok', r.update_available ? 'Rora ' + r.latest + ' is ready. Click Update at the top of this page.' : 'You have the newest version (' + r.current + ').');
+    }).catch(function (e) { if (loud) show(form, 'bad', e.message); });
+  }
+
+  document.getElementById('form-license').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var form = event.target;
+    busy(form, true, 'Saving…');
+    api('/api/license', { license: document.getElementById('lic').value })
+      .then(function (r) {
+        document.getElementById('lic').value = '';
+        var c = r.check || {};
+        if (r.removed) show(form, 'ok', 'License key removed. Rora won\'t check for updates.');
+        else if (c.license_invalid) show(form, 'bad', c.error);
+        else if (c.error) show(form, 'info', 'Saved. ' + c.error);
+        else if (c.upgrade_ready) { show(form, 'ok', 'License key accepted. Click Upgrade at the top of this page.'); showUpdate(c); }
+        else { show(form, 'ok', c.update_available ? 'Saved. Rora ' + c.latest + ' is ready: click Update at the top.' : 'Saved. You have the newest version.'); showUpdate(c); }
+        return refresh();
+      })
+      .catch(function (e) { show(form, 'bad', e.message); })
+      .finally(function () { busy(form, false); });
+  });
+  document.getElementById('up-check').addEventListener('click', function () { checkUpdates(true); });
+
+  document.getElementById('ub-install').addEventListener('click', function () {
+    var button = this;
+    var status = document.getElementById('ub-status');
+    button.disabled = true; status.textContent = 'Downloading…';
+    api('/api/update/install', {}).then(function (r) {
+      if (r.up_to_date) { status.textContent = 'You already have the newest version.'; return; }
+      if (r.upgrade) { status.textContent = 'Downloaded to ' + r.saved_to + '. Claude is opening it. ' + r.next + ' Your inboxes and settings stay as they are. If nothing opens, double-click that file.'; return; }
+      status.textContent = 'Downloaded to ' + r.saved_to + '. Claude is opening it: click Install, and Rora ' + r.version + ' replaces this version. Your inboxes and settings stay as they are. If nothing opens, double-click that file.';
+    }).catch(function (e) { status.textContent = e.message; button.disabled = false; });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

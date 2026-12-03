@@ -1,0 +1,15 @@
+{
+  "name": "rora",
+  "version": "0.17.1",
+  "description": "Everything in your orbit. Every email inbox in Claude at once: Gmail, Outlook/Microsoft 365, iCloud, Yahoo and any IMAP. Search, triage, follow-ups and drafts in your voice, labeled by inbox. Sign-ins stay on your computer.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "author": "Better Monday Services",
+  "bin": {
+    "inbox-hub": "bin/inbox-hub.mjs"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "rora",
+  "owner": {
+    "name": "Better Monday Services",
+    "url": "https://bettermondayservices.com"
+  },
+  "plugins": [
+    {
+      "name": "rora",
+      "source": "./",
+      "description": "Every email inbox in Claude at once."
+    }
+  ]
+}

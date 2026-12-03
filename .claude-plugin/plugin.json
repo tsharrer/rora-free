@@ -1,0 +1,30 @@
+{
+  "name": "rora",
+  "version": "0.17.1",
+  "description": "Everything in your orbit. Every email inbox in Claude at once: Gmail, Outlook/Microsoft 365, iCloud, Yahoo and any IMAP. Search, triage, follow-ups and drafts in your voice, labeled by inbox. Sign-ins stay on your computer.",
+  "author": {
+    "name": "Better Monday Services",
+    "url": "https://bettermondayservices.com"
+  },
+  "homepage": "https://bettermondayservices.com",
+  "keywords": [
+    "email",
+    "gmail",
+    "outlook",
+    "imap",
+    "inbox",
+    "triage"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "oauth2.googleapis.com",
+      "accounts.google.com",
+      "gmail.googleapis.com",
+      "login.microsoftonline.com",
+      "graph.microsoft.com"
+    ]
+  },
+  "displayName": "Rora Free",
+  "license": "SEE LICENSE IN LICENSE"
+}
