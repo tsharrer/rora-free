@@ -16,6 +16,11 @@ export function imapQuote(value) {
   return `"${String(value).replace(/[\r\n]+/g, ' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+export function isLoopback(host) {
+  const h = String(host ?? '').toLowerCase().replace(/^\[|\]$/g, '');
+  return h === 'localhost' || h === '::1' || /^127\.\d+\.\d+\.\d+$/.test(h);
+}
+
 export class ImapClient {
   constructor({ host, port = 993, secure = true, user, password, connect }) {
     Object.assign(this, { host, port, secure, user, password });
@@ -29,6 +34,12 @@ export class ImapClient {
   }
 
   async open() {
+    // Never send an inbox password unencrypted over the internet. Port 143 is plain text (the
+    // hosted socket opens it without TLS too); only a mail bridge on this same computer may use it.
+    const plaintext = !this.secure || Number(this.port) === 143;
+    if (plaintext && !isLoopback(this.host)) {
+      throw new Error(`Refusing to sign in to ${this.host} without encryption. Use the provider's SSL/TLS IMAP port (usually 993).`);
+    }
     const options = { host: this.host, port: this.port, servername: this.host };
     this.socket = this.connectImpl ? this.connectImpl(options) : (this.secure ? tls.connect(options) : net.connect(options));
     this.socket.setTimeout?.(TIMEOUT_MS, () => this.socket.destroy(new Error(`IMAP ${this.host} timed out`)));
